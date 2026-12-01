@@ -5,7 +5,7 @@ description: Comprehensive UI/UX design, design direction exploration, design sy
 
 # UI/UX Design Master
 
-A unified, production-grade design skill combining surface/domain routing, concrete design north-star & aesthetic anchors, 3-direction comparison, decision-ready product handoff, anti-AI-template calibration, ordered 9-pass redline polishing, safe legacy renovation, OKLCH and W3C DTCG tokens, CJK/Latin typography, physics-based motion, full UI state coverage, and real-screenshot fresh-context auditing.
+A unified, production-grade design skill combining surface/domain routing, concrete design north-star & aesthetic anchors, 3-direction comparison, decision-ready product handoff, anti-AI-template calibration, ordered 9-pass redline polishing, safe legacy renovation, OKLCH and W3C DTCG tokens, CJK/Latin typography, CSS + GSAP tiered motion engineering, full UI state coverage, and real-screenshot fresh-context auditing.
 
 ## When to Use
 
@@ -117,7 +117,7 @@ When trade-offs arise, resolve conflicts strictly in this priority order (highes
 5. **Layout and Responsiveness (HIGH)**: Zero horizontal overflow across 320px to 1440px, flush outer edges, `min-w-0` on truncating flex children, `env(safe-area-inset-*)` on full-bleed mobile views.
 6. **Navigation and State (HIGH)**: Clear active states, URL-synced filters/tabs/pagination, complete empty/loading/error/undo/destructive states, `overscroll-behavior: contain` on overlays.
 7. **Typography and Color (MEDIUM)**: Body >= 16px (`1rem`), 45-75ch Latin / 30-42 CJK measure, `text-wrap: balance/pretty`, dark-mode typography compensation, concentric nested radii.
-8. **Motion and Micro-Interactions (MEDIUM)**: Zero animation on 100+/day power actions, strong `ease-out` curves, exit faster than enter, `prefers-reduced-motion` support.
+8. **Motion and Micro-Interactions (MEDIUM)**: Pure CSS for simple two-state hover/active/focus; GSAP for timelines, ScrollTrigger, Flip, SplitText, and Draggable; zero animation on 100+/day power actions; strong `ease-out` (`power3.out`/`expo.out`); `prefers-reduced-motion` + `gsap.matchMedia()`.
 9. **Forms and Feedback (MEDIUM)**: Mobile inputs >= 16px (prevents iOS zoom), keep submit enabled until submitted, focus first invalid field, delayed loading indicators (150-300ms).
 10. **Data and Charts (LOW)**: `font-variant-numeric: tabular-nums`, `Intl` formatting, clear legends, direct data labels over heavy gridlines.
 
@@ -135,7 +135,8 @@ Before finishing any UI build or review, consult `references/critique-and-audit.
 
 - Do not style an `Operate` dashboard like a `Persuade` marketing page. Excessive gradients, oversized hero headers, and scroll reveals harm daily productivity.
 - Do not invert light colors mechanically for dark mode. Recalibrate surface elevation, lower chroma near extreme lightness, set `color-scheme: dark`, and style native `<select>` controls explicitly.
-- Do not animate elements from `scale(0)` or use `ease-in` for UI entrances. Start from `scale(0.95)` with `opacity: 0` and strong `ease-out`.
+- Do not animate elements from `scale(0)` or use `ease-in` for UI entrances. Start from `scale(0.95)` with `opacity: 0` and strong `ease-out` (`power3.out` / `expo.out`).
+- Do not mix CSS `transition` (e.g., Tailwind `transition-*`) on GSAP-animated elements, and always scope GSAP animations with `gsap.matchMedia()` + `useGSAP()` / `gsap.context().revert()`.
 - Do not apply italic styling or negative `letter-spacing` to CJK characters; synthetic slanting blurs strokes and tight tracking causes glyphs to collide.
 - Do not break existing business logic, state wiring, or previously confirmed UI sections when renovating an existing product.
 
