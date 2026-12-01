@@ -1,6 +1,6 @@
-# Motion Engineering and Interaction Craft
+# Motion Engineering, Interaction Craft, and Complete UI States
 
-Load this reference when implementing animations, transitions, hover/active states, overlays, gestures, or forms.
+Load this reference when implementing animations, transitions, hover/active states, overlays, gestures, forms, or interactive state machines.
 
 ## 1. Frequency-Based Motion Matrix
 
@@ -39,19 +39,35 @@ Decide whether to animate based on how often the user triggers the interaction:
 ## 4. Performance and Gesture Hygiene
 
 - **GPU-Only Properties**: Animate only `transform`, `opacity`, and `clip-path`. Never write `transition: all`.
+- **No Layout Thrashing**: Never read synchronous layout properties (`getBoundingClientRect`, `offsetHeight`, `scrollTop`) inside render paths or interleaved with DOM writes.
 - **Canvas and Glyph Effects**: If rendering custom canvas/glyph visuals, read pixels once on load (never call `getImageData` inside an animation loop), step ambient updates at `8-12fps`, cap canvas `devicePixelRatio` at `2`, and pause when off-screen.
 - **SVG Transforms**: Wrap animated SVG parts in `<g>` with `transform-box: fill-box; transform-origin: center;`.
-- **Avoid Root CSS Var Thrashing During Drag**: During pointer dragging, update `transform` directly on the dragged element rather than mutating parent CSS variables that force subtree style recalculation.
+- **Clean Dragging & Accessible Gestures**: During pointer dragging, update `transform` directly (avoid mutating parent CSS variables), disable text selection (`user-select: none`), and mark dragged ghosts `inert`. Every drag, swipe, or pinch gesture must have a click/tap and keyboard alternative.
 - **Velocity-Aware Dismissal**: Dismiss swipeable drawers/sheets based on gesture velocity (`velocity > 0.11`) as well as distance threshold, with rubber-band damping past bounds.
 - **Forbidden Anti-Patterns**: No scroll-jacking, no staggered fade-up reveal on every card as you scroll, no 3D tilt-on-hover cards, no auto-advancing carousels, and no WebGL overuse (cap at 4 contexts on technical sites, 0 on commercial/place sites).
 
-## 5. Forms, Focus, and Overlays
+## 5. Complete UI State Machine and Progressive Guidance
+
+Every operational screen or async widget must intentionally design all 6 states rather than only the populated happy path:
+
+1. **Empty State**: Never render a blank void or broken table. Explain briefly why it is empty (first-run vs. zero search matches) and offer one concrete next action (`Create first project` or `Clear filters`).
+2. **Loading State**: Delay spinners/skeletons by `150-300ms` so fast responses never flash; once shown, keep visible for at least `300-500ms`. Match skeleton geometry to final layout to prevent CLS.
+3. **Error State**: Keep user input intact, state what failed and how to recover inline (or provide a direct `Retry` action), and avoid wiping the whole screen on a partial fetch failure.
+4. **Success State**: Confirm completion proportionally—inline status update for routine saves, brief non-blocking toast (`aria-live="polite"`) matching the action verb for major mutations.
+5. **Undo / Reversible State**: Prefer an immediate undo window (`Item archived · Undo`) over nagging confirmation modals for low-risk reversible actions.
+6. **Destructive State**: Irreversible actions (delete workspace, revoke key, charge payment) require an explicit confirmation dialog naming the target object or a hold-to-confirm safeguard—never execute silently on one click.
+
+- **Progressive Onboarding**: Guide users contextually inside the workspace (empty states, inline checklists, sample data toggle) rather than trapping them in forced multi-step modal product tours.
+- **Messy Real-World Data Resilience**: Design every list, table, card, and badge to survive `0` items, `1` item, `50+` items, very long unbroken names/URLs (`min-w-0`, `truncate`, `line-clamp-*`, `break-words`), and multi-line wrapped labels.
+
+## 6. Forms, Focus, and Overlays
 
 - **Prevent iOS Auto-Zoom**: Set mobile `<input>`, `<textarea>`, and `<select>` font-size to `>= 16px`.
+- **Input Semantics**: Provide accurate `type` (`email`, `tel`, `url`, `number`), `inputmode`, `autocomplete`, and `name`. Set `spellcheck="false"` on emails, usernames, and codes. Use `autoFocus` sparingly (desktop single primary input only; avoid on mobile).
+- **Single Hit-Target Controls**: Wrap checkboxes and radio buttons with their `<label>` (or link via `for`/`id`) so label and control share one continuous hit target with zero dead zones.
 - **Never Block Paste or Typing**: Do not attach `onPaste` `preventDefault` or strip characters mid-keystroke. Validate cleanly and explain errors inline.
 - **Keep Submit Enabled**: Do not pre-disable submit buttons on incomplete forms. Allow submission, display clear inline validation, and move focus to the first invalid field.
-- **Loading Indicator Anti-Flicker**: Delay spinners/skeletons by `150-300ms` so fast responses never flash; once shown, keep visible for at least `300-500ms`.
 - **Overlay Scroll Containment**: Apply `overscroll-behavior: contain` to modals, drawers, and scrollable sidebars so background pages do not scroll behind them.
 - **Real Navigation Elements**: Always use `<a href>` / `<Link>` for navigation so Cmd/Ctrl-click, middle-click, and right-click context menus work natively.
 - **URL as State**: Sync active tabs, search queries, filters, and pagination to URL parameters so views are shareable and survive refresh.
-- **Focus Visibility**: Use `:focus-visible` (never remove outlines without a high-contrast replacement, e.g., `2px solid` with `2px` offset) and ensure sticky headers use `scroll-margin-top` so focused anchors are never obscured.
+- **Focus Visibility**: Use `:focus-visible` (never remove outlines without a high-contrast replacement, e.g., `2px solid` with `2px` offset), use `:focus-within` for compound inputs, and ensure sticky headers use `scroll-margin-top` so focused anchors are never obscured.
